@@ -1,0 +1,42 @@
+[submodule "Desktop/Damn/my-defi-project/lib/forge-std"]
+	path = Desktop/Damn/my-defi-project/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "lib/openzeppelin-contracts"]
+	path = lib/openzeppelin-contracts
+	url = https://github.com/OpenZeppelin/openzeppelin-contracts
+[submodule "dogme-arbitrage-bot/lib/forge-std"]
+	path = dogme-arbitrage-bot/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "Utest/lib/forge-std"]
+	path = Utest/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "Desktop/Module 02/lib/forge-std"]
+	path = Desktop/Module 02/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "Desktop/Module 02/lib/openzeppelin-contracts"]
+	path = Desktop/Module 02/lib/openzeppelin-contracts
+	url = https://github.com/OpenZeppelin/openzeppelin-contracts
+[submodule "Desktop/token-sale-dapp/smart-contracts/lib/forge-std"]
+	path = Desktop/token-sale-dapp/smart-contracts/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "Desktop/token-sale-dapp/smart-contracts/lib/openzeppelin-contracts"]
+	path = Desktop/token-sale-dapp/smart-contracts/lib/openzeppelin-contracts
+	url = https://github.com/OpenZeppelin/openzeppelin-contracts
+[submodule "module7/lib/forge-std"]
+	path = module7/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "module7/lib/openzeppelin-contracts"]
+	path = module7/lib/openzeppelin-contracts
+	url = https://github.com/OpenZeppelin/openzeppelin-contracts
+[submodule "module7/lib/openzeppelin-contracts-upgradeable"]
+	path = module7/lib/openzeppelin-contracts-upgradeable
+	url = https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable
+[submodule "Desktop/module04/lib/forge-std"]
+	path = Desktop/module04/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "Desktop/module04/lib/openzeppelin-contracts"]
+	path = Desktop/module04/lib/openzeppelin-contracts
+	url = https://github.com/OpenZeppelin/openzeppelin-contracts
+[submodule "Desktop/AA/lib/openzeppelin-contracts"]
+	path = Desktop/AA/lib/openzeppelin-contracts
+	url = https://github.com/OpenZeppelin/openzeppelin-contracts
