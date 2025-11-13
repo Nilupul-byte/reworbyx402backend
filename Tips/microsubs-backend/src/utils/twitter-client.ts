@@ -181,6 +181,48 @@ class TwitterClient {
   }
 
   /**
+   * Search for tweets mentioning a username
+   * Uses Search API which has higher rate limits (450 req/15min on Free tier)
+   * @param query - Search query (e.g., "@username")
+   * @param sinceId - Return results with an ID greater than this
+   * @param maxResults - Maximum number of results (default: 10, max: 100)
+   * @returns Search results with tweets
+   */
+  async searchTweets(query: string, sinceId?: string, maxResults: number = 10) {
+    try {
+      await this.ensureInitialized();
+
+      const searchResults = await this.readOnlyClient.v2.search(query, {
+        max_results: maxResults,
+        since_id: sinceId,
+        expansions: ['author_id', 'referenced_tweets.id'],
+        'tweet.fields': ['created_at', 'text', 'author_id', 'conversation_id'],
+        'user.fields': ['username', 'name'],
+      });
+
+      return searchResults;
+    } catch (error: any) {
+      console.error('Error searching tweets:', error);
+      throw new Error(`Failed to search tweets: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get the authenticated user's username for search queries
+   * @returns Username (e.g., "reworby")
+   */
+  async getAuthenticatedUsername(): Promise<string> {
+    try {
+      await this.ensureInitialized();
+      const me = await this.client.v2.me();
+      return me.data.username;
+    } catch (error: any) {
+      console.error('Error fetching authenticated username:', error);
+      throw new Error(`Failed to fetch username: ${error.message}`);
+    }
+  }
+
+  /**
    * Validate webhook CRC (Challenge Response Check)
    * Required by Twitter for webhook registration
    * @param crcToken - Challenge token from Twitter

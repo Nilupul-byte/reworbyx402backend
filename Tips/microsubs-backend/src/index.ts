@@ -4,7 +4,12 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import claimRoutes from './routes/claim';
 import tipsRoutes from './routes/tips';
+import usersRoutes from './routes/users';
+import twitterWebhookRoutes from './routes/twitter-webhook';
 import { startEventListener } from './services/blockchain';
+// Using Search API polling (450 req/15min) instead of Mentions API (1 req/15min)
+// This allows 2-minute polling instead of 20-minute polling! 🚀
+import { twitterSearchPolling as twitterPolling } from './services/twitter-search-polling';
 
 // Load environment variables
 dotenv.config();
@@ -14,7 +19,7 @@ const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  origin: process.env.FRONTEND_URL || 'https://tipstesting.netlify.app/',
   credentials: true,
 }));
 app.use(express.json());
@@ -27,6 +32,8 @@ app.get('/health', (req, res) => {
 // Routes
 app.use('/api/claim', claimRoutes);
 app.use('/api/tips', tipsRoutes);
+app.use('/api/users', usersRoutes);
+app.use('/api/twitter', twitterWebhookRoutes);
 
 // Error handling middleware
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -41,7 +48,7 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📡 Frontend URL: ${process.env.FRONTEND_URL}`);
-  
+
   // Start blockchain event listener
   try {
     await startEventListener();
@@ -49,15 +56,25 @@ app.listen(PORT, async () => {
   } catch (error) {
     console.error('❌ Failed to start event listener:', error);
   }
+
+  // Start Twitter polling service
+  try {
+    await twitterPolling.start();
+    console.log('✅ Twitter polling service started');
+  } catch (error) {
+    console.error('❌ Failed to start Twitter polling:', error);
+  }
 });
 
 // Graceful shutdown
 process.on('SIGINT', () => {
   console.log('\n🛑 Shutting down gracefully...');
+  twitterPolling.stop();
   process.exit(0);
 });
 
 process.on('SIGTERM', () => {
   console.log('\n🛑 Shutting down gracefully...');
+  twitterPolling.stop();
   process.exit(0);
 });

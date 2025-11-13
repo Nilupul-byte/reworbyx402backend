@@ -79,15 +79,18 @@ export class TwitterPollingService {
         10 // Check last 10 mentions
       );
 
-      if (!mentions.data || mentions.data.data.length === 0) {
+      // Check if mentions exist and have data
+      // mentions is a TweetV2PaginableTimelineResult with data.data containing tweets
+      const tweetsData = mentions?.data?.data;
+      if (!tweetsData || tweetsData.length === 0) {
         console.log('   No new mentions found');
         return;
       }
 
-      console.log(`   Found ${mentions.data.data.length} new mention(s)`);
+      console.log(`   Found ${tweetsData.length} new mention(s)`);
 
       // Process mentions in chronological order (oldest first)
-      const tweets = mentions.data.data.reverse();
+      const tweets = [...tweetsData].reverse();
 
       for (const tweet of tweets) {
         await this.handleTweetMention(tweet, mentions.includes?.users);
@@ -132,7 +135,7 @@ export class TwitterPollingService {
       }
 
       // Ignore tweets from the bot itself (prevent loops)
-      const botUsername = process.env.TWITTER_BOT_USERNAME || 'RewoBot';
+      const botUsername = process.env.TWITTER_BOT_USERNAME || 'reworby';
       if (authorUsername.toLowerCase() === botUsername.toLowerCase()) {
         console.log('   ⏭️  Skipping own tweet');
         return;

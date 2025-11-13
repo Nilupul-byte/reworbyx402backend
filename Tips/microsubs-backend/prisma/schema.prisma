@@ -5,28 +5,39 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String   @id @default(cuid())
-  username      String   @unique
-  usernameHash  String   @unique
-  walletAddress String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                    String   @id @default(cuid())
+  username              String   @unique // Twitter handle (e.g., "@bob")
+  usernameHash          String   @unique // keccak256 hash
+  walletAddress         String?  // Set when user claims (deprecated - use privyWalletAddress)
+
+  // Privy integration fields
+  privyUserId           String?  @unique // Privy user ID
+  privyWalletAddress    String?  // Server wallet address from Privy
+  twitterId             String?  @unique // Twitter OAuth ID
+
+  // Bot settings
+  botEnabled            Boolean  @default(false) // Whether bot is enabled for this user
+  dailyTransactionLimit String?  @default("100000000000000000") // 0.1 ETH in wei
+  maxTransactionAmount  String?  @default("50000000000000000") // 0.05 ETH in wei
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 }
 
 model Tip {
   id            String   @id @default(cuid())
-  fromAddress   String
-  toUsername    String
-  toUsernameHash String
-  tokenAddress  String
-  amount        String
-  txHash        String   @unique
-  status        String   @default("pending")
+  fromAddress   String   // Sender's wallet
+  toUsername    String   // Recipient's username
+  toUsernameHash String  // Hashed username
+  tokenAddress  String   // USDC address
+  amount        String   // Amount in wei/smallest unit
+  txHash        String   @unique // Transaction hash
+  status        String   @default("pending") // pending, claimed
   claimedAt     DateTime?
   createdAt     DateTime @default(now())
 }
@@ -35,7 +46,43 @@ model Notification {
   id          String   @id @default(cuid())
   username    String
   message     String
-  type        String
+  type        String   // tip_received, tip_claimed
   read        Boolean  @default(false)
   createdAt   DateTime @default(now())
+}
+
+model BotTransaction {
+  id              String   @id @default(cuid())
+  userId          String
+  tweetId         String   @unique // Twitter tweet ID that triggered this
+  tweetUrl        String?  // Full URL to the tweet
+  fromUsername    String   // Sender's Twitter username
+  toUsername      String   // Recipient's Twitter username
+  fromAddress     String   // Sender's wallet address
+  toAddress       String?  // Recipient's wallet address (null if they haven't claimed)
+  amount          String   // Amount in wei/smallest unit
+  token           String   // ETH, USDC, etc.
+  tokenAddress    String?  // Contract address for tokens (null for ETH)
+  txHash          String?  // Transaction hash (null if failed before execution)
+  status          String   @default("pending") // pending, processing, success, failed
+  errorMessage    String?  // Error message if failed
+  errorCode       String?  // Error code for debugging
+  gasUsed         String?  // Gas used in wei
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  completedAt     DateTime? // When transaction completed/failed
+}
+
+model RateLimit {
+  id          String   @id @default(cuid())
+  userId      String
+  action      String   // transaction, reply, webhook_call
+  count       Int      @default(1)
+  windowStart DateTime @default(now()) // Start of current rate limit window
+  resetAt     DateTime // When this counter resets
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, action, windowStart])
+  @@index([userId, action])
 }
