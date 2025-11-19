@@ -1,8 +1,8 @@
 # RewoBot - Development TODO List
 
-**Last Updated:** November 14, 2025
-**Status:** Phase 2 - 100% Complete ✅ - Bot Online, Frontend Login Fixed, Rate Limits Stable
-**Next Phase:** End-to-End Testing & Production Launch
+**Last Updated:** November 19, 2025
+**Status:** Phase 3 - Deposit/Withdrawal System Complete ✅ - Moving to Alchemy Auto-Detection
+**Next Phase:** Implement Alchemy Webhooks for Automatic Deposits
 
 ---
 
@@ -31,6 +31,168 @@
 - Backend changes: `cd microsubs-backend && git commit && git push`
 - Frontend changes: `cd microsubs-frontend && git commit && git push`
 - Do NOT commit from `/Users/Nilupul/Tips` parent directory!
+
+---
+
+## 📋 Quick Summary (November 19 Session - Deposit/Withdrawal System Built!)
+
+### ✅ What We Built Today (November 19):
+
+#### 1. **Complete Deposit System (Manual txHash Verification - Option A)** ✅
+   - Built deposit page with QR code for operational wallet
+   - Users manually paste transaction hash after depositing
+   - Backend verifies transaction on blockchain using viem
+   - Auto-detects ETH vs USDC transfers
+   - Credits user's database balance automatically
+   - Prevents duplicate deposits
+   - Displays transaction history
+
+**Key Features:**
+- Operational wallet address: `0x558fF37d0c514F6B1Bc6ceD2F8D87d41eaB19578`
+- Reads blockchain with `viem` (getTransactionReceipt, getTransaction)
+- Decodes USDC ERC20 Transfer events
+- Minimum deposits: 0.001 ETH or 1 USDC
+- Real-time balance display
+
+**Files Created/Updated:**
+- `microsubs-frontend/src/app/deposit/page.tsx` - Deposit UI with verification
+- `microsubs-backend/src/routes/balance.ts` - Deposit/withdrawal endpoints
+- `microsubs-backend/src/services/deposit-service.ts` - Core deposit logic
+- Added QR code library: `qrcode.react`
+
+**API Endpoints:**
+- `GET /api/balance/info?userId={userId}` - Get user balances
+- `GET /api/balance/history?userId={userId}` - Transaction history
+- `POST /api/balance/deposit/verify` - Verify txHash and credit balance
+
+---
+
+#### 2. **Complete Withdrawal System** ✅
+   - Withdraw to user's Privy embedded wallet (auto-filled address)
+   - Support for ETH and USDC
+   - Token selector with current balance display
+   - Amount input with MAX button
+   - Balance validation and minimum checks
+   - Transaction history with BaseScan links
+   - Automatic refund on failed blockchain transactions
+
+**Key Features:**
+- Withdrawals go to user's `privyWalletAddress` (no manual address input)
+- Uses operational wallet to send on-chain
+- Minimum withdrawal: 0.001 ETH or 1 USDC
+- Shows withdrawal status and tx hash
+- Links to BaseScan for verification
+
+**Files Created/Updated:**
+- `microsubs-frontend/src/app/withdraw/page.tsx` - Complete withdrawal UI
+- `microsubs-backend/src/services/deposit-service.ts` - Withdrawal methods
+- `microsubs-backend/src/services/operational-wallet.ts` - Blockchain execution
+
+**API Endpoints:**
+- `POST /api/balance/withdraw-to-wallet` - Withdraw to embedded wallet
+- `GET /api/users?userId={userId}` - Get user wallet address
+
+---
+
+#### 3. **Fixed User ID Lookup Bug** ✅
+   - **Problem**: Frontend sends Privy user ID (`did:privy:...`), backend only checked database UUID
+   - **Solution**: All deposit/withdrawal methods now check BOTH database ID and Privy user ID
+   - **Impact**: Deposit verification now works correctly
+
+**Files Updated:**
+- `microsubs-backend/src/services/deposit-service.ts` - Updated all methods
+- `microsubs-backend/src/routes/users.ts` - Added GET /api/users endpoint
+
+**Git Commit:** `6a5bce0` - "Fix user lookup to support both database ID and Privy user ID"
+
+---
+
+#### 4. **Updated URLs to New Netlify Deployment** ✅
+   - Changed from `https://tipstesting.netlify.app` to `https://creative-frangipane-f06863.netlify.app`
+   - Updated `.env` files (local only, gitignored)
+   - **TODO**: Need to update Railway and Netlify environment variables
+
+**Required Manual Updates:**
+- Railway `FRONTEND_URL` = `https://creative-frangipane-f06863.netlify.app`
+- Netlify `AUTH_URL` = `https://creative-frangipane-f06863.netlify.app`
+
+---
+
+#### 5. **Planned: Alchemy Webhook Integration (Option B)** 🔄
+   - Option A (manual txHash) works but not convenient
+   - Moving to Option B: Automatic blockchain monitoring
+   - Using Alchemy Address Activity webhooks
+   - Auto-detects deposits within 5-10 seconds
+   - No manual txHash needed!
+
+**Implementation Plan:**
+- [ ] User sets up Alchemy webhook for operational wallet
+- [ ] Backend webhook endpoint: `/api/balance/deposit/webhook/alchemy`
+- [ ] Auto-credits if sender is user's embedded wallet
+- [ ] Creates pending deposit if sender unknown
+- [ ] Updates deposit page to show "Monitoring..." instead of manual input
+
+**What We Need:**
+- Alchemy webhook signing key (user will provide)
+- Railway env var: `ALCHEMY_WEBHOOK_SIGNING_KEY`
+
+---
+
+### 📊 Current Architecture:
+
+**Operational Wallet System:**
+```
+User Deposits → Operational Wallet (0x558f...)
+                     ↓
+            Database tracks balances
+                     ↓
+User Withdraws ← Operational Wallet sends to user's embedded wallet
+```
+
+**Balance Tracking:**
+- Database stores: `balanceETH`, `balanceUSDC` (in smallest units)
+- All transactions logged in `BalanceTransaction` table
+- Operational wallet manages all on-chain transfers
+
+---
+
+### 🔗 Updated URLs:
+- **Frontend:** https://creative-frangipane-f06863.netlify.app ✅
+- **Backend:** https://micro-back-production.up.railway.app
+- **Bot Status:** https://micro-back-production.up.railway.app/api/twitter/status
+
+---
+
+### 💾 Git Commits (November 19):
+
+**Backend (microsubs-backend):**
+- `68bee87` - Add deposit verification and withdrawal to embedded wallet
+- `6a5bce0` - Fix user lookup to support both database ID and Privy user ID
+
+**Frontend (microsubs-frontend):**
+- `faddc4f` - Add deposit verification and withdrawal pages
+
+**Status:** ✅ Deployed to production
+
+---
+
+### 🎯 Status: Phase 3 Complete! 95%
+- ✅ Deposit system working (manual txHash verification)
+- ✅ Withdrawal system working (to embedded wallet)
+- ✅ User ID lookup fixed
+- ✅ Transaction history tracking
+- ✅ Balance management implemented
+- 🔄 Moving to Alchemy webhooks for better UX
+- ⏳ Waiting for Alchemy setup from user
+
+---
+
+### 🔮 Next Session Goals (November 20+):
+1. **Implement Alchemy Webhook** - Automatic deposit detection
+2. **Update Deposit Page** - Remove manual txHash input
+3. **Add Pending Deposits** - Claim system for unknown senders
+4. **Test End-to-End** - Deposit from embedded wallet → auto-credit
+5. **Test External Wallet** - Deposit from MetaMask → pending → claim
 
 ---
 
